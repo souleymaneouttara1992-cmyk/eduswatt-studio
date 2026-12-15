@@ -23,14 +23,17 @@
         "target": "portable",
         "arch": ["x64"]
       }
-    ],
-    "artifactName": "EduSwatt-AuDIO-Video-${version}-win-x64-${target}.${ext}"
+    ]
   },
   "nsis": {
+    "artifactName": "EduSwatt-AuDIO-Video-${version}-win-x64-Setup.${ext}",
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true
+  },
+  "portable": {
+    "artifactName": "EduSwatt-AuDIO-Video-${version}-win-x64-Portable.${ext}"
   }
 }
