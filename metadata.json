@@ -1,0 +1,6 @@
+{
+  "name": "EduSwatt AuDIO-Video",
+  "description": "Studio éditorial scientifique et utilitaires numériques bilingues (FR/EN) avec synthèse vocale serveur/hors ligne, nettoyage WAV, traitement d'images et licences cryptographiques .lic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
