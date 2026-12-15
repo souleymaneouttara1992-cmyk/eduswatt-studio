@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { GoogleGenAI } from "@google/genai";
@@ -9,6 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || "0.0.0.0";
 const MAX_TEXT_LENGTH = 3500;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 15;
@@ -406,15 +408,20 @@ async function createServer(): Promise<void> {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, "dist");
-    app.use(express.static(distDir));
+    const candidateDist = process.env.EDUSWATT_DIST_DIR
+      ? path.resolve(process.env.EDUSWATT_DIST_DIR)
+      : fs.existsSync(path.resolve(__dirname, "dist"))
+        ? path.resolve(__dirname, "dist")
+        : path.resolve(__dirname, "..", "dist");
+
+    app.use(express.static(candidateDist));
     app.get("/{*path}", (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, "index.html"));
+      res.sendFile(path.join(candidateDist, "index.html"));
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`EduSwatt AuDIO-Video server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`EduSwatt AuDIO-Video server listening on http://${HOST}:${PORT}`);
   });
 }
 
