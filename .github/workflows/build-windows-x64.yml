@@ -27,7 +27,7 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: TypeScript check
         run: npm run lint
@@ -39,7 +39,7 @@ jobs:
         run: npm run build:server
 
       - name: Install Electron & electron-builder
-        run: npm install --no-save electron@33 electron-builder@25
+        run: npm install --no-save --no-audit --no-fund electron@33 electron-builder@25
 
       - name: Package Windows 64-bit installer & portable .exe
         run: npx electron-builder --config electron-builder.json --win --x64 --publish never
