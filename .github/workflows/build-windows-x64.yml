@@ -58,8 +58,8 @@ jobs:
       - name: Publish Windows 64-bit .exe to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('win-x64-build-{0}', github.run_number) }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('EduSwatt AuDIO-Video Windows x64 (Build #{0})', github.run_number) }}
+          tag_name: "${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('win-x64-build-{0}', github.run_number) }}"
+          name: "${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('EduSwatt AuDIO-Video Windows x64 Build {0}', github.run_number) }}"
           make_latest: true
           files: |
             release/*.exe
