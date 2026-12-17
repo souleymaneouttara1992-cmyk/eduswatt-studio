@@ -25,11 +25,16 @@ function startLocalBackend(dataDir) {
   const appRoot = isPackaged ? path.join(process.resourcesPath, 'app') : path.resolve(__dirname, '..');
   const serverEntry = path.join(appRoot, 'server.ts');
 
+  const modelsDir = isPackaged
+    ? path.join(process.resourcesPath, 'models')
+    : path.join(appRoot, 'models');
+
   const env = {
     ...process.env,
     NODE_ENV: 'production',
     PORT: LOCAL_PORT,
     EDUSWATT_DATA_DIR: dataDir,
+    EDUSWATT_MODELS_DIR: modelsDir,
   };
 
   serverProc = spawn(process.execPath, ['--experimental-strip-types', serverEntry], {

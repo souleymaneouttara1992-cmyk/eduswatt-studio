@@ -19,7 +19,9 @@ export function resolveAppPaths(baseDataDir?: string): AppPaths {
   const uploadsDir = path.join(dataDir, 'uploads');
   const outputsDir = path.join(dataDir, 'outputs');
   const tempDir = path.join(dataDir, 'temp');
-  const modelsDir = path.join(rootDir, 'models');
+  const modelsDir = process.env.EDUSWATT_MODELS_DIR
+    ? path.resolve(process.env.EDUSWATT_MODELS_DIR)
+    : path.join(rootDir, 'models');
   const whisperCacheDir = path.join(modelsDir, 'whisper');
   const ttsCacheDir = path.join(modelsDir, 'tts');
   const dbPath = path.join(dataDir, 'eduswatt-studio.sqlite');

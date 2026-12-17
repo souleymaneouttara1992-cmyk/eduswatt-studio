@@ -1,7 +1,10 @@
 {
-  "name": "react-example",
+  "name": "eduswatt-studio",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "EduSwatt Studio — Logiciel professionnel local et hors connexion de traitement multimédia",
+  "author": "EduSwatt",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
