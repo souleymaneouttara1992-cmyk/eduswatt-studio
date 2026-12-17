@@ -24,7 +24,7 @@ jobs:
           node-version: '22'
 
       - name: Installer les dépendances du projet
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Vérifier TypeScript et compiler l'interface Vite
         run: |
@@ -35,7 +35,7 @@ jobs:
         run: node scripts/prepare-models.mjs
 
       - name: Installer Electron et Electron Builder
-        run: npm install --no-save electron@^35.0.0 electron-builder@^25.1.8
+        run: npm install --no-save --legacy-peer-deps electron@^35.0.0 electron-builder@^25.1.8
 
       - name: Générer l'installateur Windows 64 bits (.exe)
         run: npx electron-builder --win --x64 --publish never

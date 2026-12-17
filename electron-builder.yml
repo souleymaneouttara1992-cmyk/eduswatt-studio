@@ -9,7 +9,6 @@ files:
   - server/**/*
   - server.ts
   - electron/**/*
-  - models/**/*
   - package.json
 asar: false
 npmRebuild: false
