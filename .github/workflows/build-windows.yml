@@ -9,6 +9,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build-windows-installer:
     name: Construire l'installateur Windows (.exe)
@@ -40,12 +43,19 @@ jobs:
       - name: Générer l'installateur Windows 64 bits (.exe)
         run: npx electron-builder --win --x64 --publish never
 
-      - name: Publier l'artefact d'installation (.exe)
+      - name: Publier l'installateur (.exe) dans GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-build-${{ github.run_number }}
+          name: EduSwatt Studio 1.0.0 (Windows x64 - Build #${{ github.run_number }})
+          body: Installateur Windows 64 bits autonome et hors connexion d'EduSwatt Studio.
+          files: release/*.exe
+          fail_on_unmatched_files: true
+
+      - name: Publier l'artefact Actions (optionnel si quota disponible)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: EduSwatt-Studio-Windows-x64
-          path: |
-            release/*.exe
-            release/*.blockmap
-          if-no-files-found: error
-          retention-days: 30
+          path: release/*.exe
+          retention-days: 5
