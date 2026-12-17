@@ -1,0 +1,37 @@
+appId: com.eduswatt.studio
+productName: EduSwatt Studio
+copyright: Copyright © 2026 EduSwatt
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - server/**/*
+  - server.ts
+  - electron/**/*
+  - models/**/*
+  - package.json
+asar: false
+extraResources:
+  - from: models
+    to: models
+  - from: docs
+    to: docs
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: EduSwatt Studio
+  deleteAppDataOnUninstall: false
+  installerLanguages:
+    - fr_FR
+    - en_US
+  license: docs/LICENCE_EDUSWATT.txt

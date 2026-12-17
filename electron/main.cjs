@@ -1,135 +1,126 @@
-// @ts-nocheck
-const { app, BrowserWindow, dialog } = require("electron");
-const { spawn } = require("node:child_process");
-const http = require("node:http");
-const net = require("node:net");
-const path = require("node:path");
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { spawn } = require('child_process');
 
 let mainWindow = null;
-let serverProcess = null;
+let serverProc = null;
+const LOCAL_PORT = process.env.EDUSWATT_PORT || '3480';
 
-function findFreePort() {
-  return new Promise((resolve, reject) => {
-    const srv = net.createServer();
-    srv.unref();
-    srv.on("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      const address = srv.address();
-      const port = typeof address === "object" && address ? address.port : 3000;
-      srv.close(() => resolve(port));
-    });
-  });
+// Single instance lock for Windows desktop stability
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
 }
 
-function waitForServer(url, timeoutMs = 15000) {
-  const startedAt = Date.now();
-  return new Promise((resolve, reject) => {
-    const check = () => {
-      const req = http.get(url, (res) => {
-        res.resume();
-        if (res.statusCode && res.statusCode < 500) {
-          resolve();
-        } else if (Date.now() - startedAt > timeoutMs) {
-          reject(new Error(`Server responded with HTTP ${res.statusCode}`));
-        } else {
-          setTimeout(check, 200);
-        }
-      });
-      req.on("error", () => {
-        if (Date.now() - startedAt > timeoutMs) {
-          reject(new Error("Timed out waiting for local EduSwatt server."));
-        } else {
-          setTimeout(check, 200);
-        }
-      });
-      req.setTimeout(1000, () => req.destroy());
-    };
-    check();
-  });
+function getUserDataPaths() {
+  const userData = app.getPath('userData');
+  const dataDir = path.join(userData, 'EduSwattStudioData');
+  fs.mkdirSync(dataDir, { recursive: true });
+  return { userData, dataDir };
 }
 
-async function startDesktopApp() {
-  const port = await findFreePort();
-  const appRoot = app.getAppPath();
-  const serverEntry = path.join(appRoot, "dist-server", "server.mjs");
-  const distDir = path.join(appRoot, "dist");
+function startLocalBackend(dataDir) {
+  const isPackaged = app.isPackaged;
+  const appRoot = isPackaged ? path.join(process.resourcesPath, 'app') : path.resolve(__dirname, '..');
+  const serverEntry = path.join(appRoot, 'server.ts');
 
-  serverProcess = spawn(process.execPath, [serverEntry], {
+  const env = {
+    ...process.env,
+    NODE_ENV: 'production',
+    PORT: LOCAL_PORT,
+    EDUSWATT_DATA_DIR: dataDir,
+  };
+
+  serverProc = spawn(process.execPath, ['--experimental-strip-types', serverEntry], {
     cwd: appRoot,
-    env: {
-      ...process.env,
-      ELECTRON_RUN_AS_NODE: "1",
-      NODE_ENV: "production",
-      HOST: "127.0.0.1",
-      PORT: String(port),
-      EDUSWATT_DIST_DIR: distDir,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-    windowsHide: true,
+    env: { ...env, ELECTRON_RUN_AS_NODE: '1' },
+    stdio: 'pipe',
   });
 
-  serverProcess.stderr.on("data", (chunk) => {
-    console.error("[EduSwatt Server]", chunk.toString());
+  serverProc.on('error', (err) => {
+    console.error('[EduSwatt Backend Error]', err.message);
   });
+}
 
-  const baseUrl = `http://127.0.0.1:${port}`;
-  await waitForServer(`${baseUrl}/api/tts/status`);
-
+function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    width: 1380,
+    height: 860,
     minWidth: 1024,
     minHeight: 700,
-    title: "EduSwatt AuDIO-Video",
+    title: 'EduSwatt Studio',
+    backgroundColor: '#0B2559',
     autoHideMenuBar: true,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
     },
   });
 
-  mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  mainWindow.webContents.on("will-navigate", (event, targetUrl) => {
-    if (!targetUrl.startsWith(baseUrl)) {
+  const targetUrl = `http://127.0.0.1:${LOCAL_PORT}`;
+
+  // Wait briefly for local Express server to bind
+  const loadWithRetry = (attempt = 0) => {
+    mainWindow.loadURL(targetUrl).catch(() => {
+      if (attempt < 25) {
+        setTimeout(() => loadWithRetry(attempt + 1), 200);
+      }
+    });
+  };
+  loadWithRetry();
+
+  // Security: prevent renderer from navigating away or opening external windows
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith(`http://127.0.0.1:${LOCAL_PORT}`)) {
       event.preventDefault();
     }
   });
 
-  await mainWindow.loadURL(baseUrl);
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
-  mainWindow.on("closed", () => {
+  mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
 
-function stopServerProcess() {
-  if (serverProcess && !serverProcess.killed) {
-    serverProcess.kill();
-    serverProcess = null;
-  }
-}
+app.whenReady().then(() => {
+  const { dataDir } = getUserDataPaths();
+  startLocalBackend(dataDir);
+  createWindow();
 
-app.whenReady().then(async () => {
-  try {
-    await startDesktopApp();
-  } catch (err) {
-    dialog.showErrorBox(
-      "EduSwatt AuDIO-Video",
-      err instanceof Error ? err.message : "Failed to start application."
-    );
-    stopServerProcess();
-    app.quit();
+  ipcMain.handle('eduswatt:open-outputs-folder', async () => {
+    const outputsDir = path.join(dataDir, 'outputs');
+    fs.mkdirSync(outputsDir, { recursive: true });
+    await shell.openPath(outputsDir);
+    return outputsDir;
+  });
+
+  ipcMain.handle('eduswatt:get-app-info', () => ({
+    name: 'EduSwatt Studio',
+    version: app.getVersion(),
+    platform: process.platform,
+    arch: process.arch,
+    dataDir,
+  }));
+});
+
+app.on('second-instance', () => {
+  if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
   }
 });
 
-app.on("before-quit", () => {
-  stopServerProcess();
-});
-
-app.on("window-all-closed", () => {
-  stopServerProcess();
-  if (process.platform !== "darwin") {
+app.on('window-all-closed', () => {
+  if (serverProc && !serverProc.killed) {
+    serverProc.kill();
+  }
+  if (process.platform !== 'darwin') {
     app.quit();
   }
 });

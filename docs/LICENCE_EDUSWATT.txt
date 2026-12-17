@@ -1,0 +1,7 @@
+EduSwatt Studio — Licence logicielle
+
+Version 1.0.0 — Développé au Burkina Faso
+Slogan : Apprenons Comprenons Réussirons
+
+EduSwatt Studio est un logiciel de traitement multimédia autonome fonctionnant entièrement en local.
+Les composants tiers intégrés (FFmpeg, Sharp/libvips, Tesseract OCR, Transformers.js/Whisper ONNX, PDF.js, pdf-lib, docx, Electron) restent régis par leurs licences open-source respectives (MIT, Apache-2.0, LGPL/GPL).
