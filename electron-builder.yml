@@ -12,6 +12,7 @@ files:
   - models/**/*
   - package.json
 asar: false
+npmRebuild: false
 extraResources:
   - from: models
     to: models
