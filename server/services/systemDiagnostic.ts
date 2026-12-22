@@ -46,21 +46,34 @@ export interface SystemDiagnostic {
 }
 
 export function resolveBinary(name: 'ffmpeg' | 'ffprobe' | 'gs'): string | null {
-  // 1. Check bundled Electron resources path if running packaged
+  const isWindows = process.platform === 'win32';
   const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
+
+  // 1. Check binaries explicitly bundled in Electron resources.
   if (resourcesPath) {
-    const ext = process.platform === 'win32' ? '.exe' : '';
-    const candidate = path.join(resourcesPath, 'bin', `${name}${ext}`);
-    if (fs.existsSync(candidate)) return candidate;
+    const bundledNames = name === 'gs' && isWindows
+      ? ['gs.exe', 'gswin64c.exe', 'gswin32c.exe']
+      : [`${name}${isWindows ? '.exe' : ''}`];
+    for (const binaryName of bundledNames) {
+      const candidate = path.join(resourcesPath, 'bin', binaryName);
+      if (fs.existsSync(candidate)) return candidate;
+    }
   }
 
-  // 2. Check system binary in PATH
-  try {
-    const cmd = process.platform === 'win32' ? 'where' : 'which';
-    const out = execFileSync(cmd, [name], { encoding: 'utf8', timeout: 3000 }).trim();
-    if (out) return out.split(/\r?\n/)[0];
-  } catch {
-    // Fallback below
+  // 2. Resolve system binaries. Ghostscript uses gswin64c.exe / gswin32c.exe
+  // on Windows rather than the Unix command name `gs`.
+  const commandNames = name === 'gs' && isWindows
+    ? ['gswin64c.exe', 'gswin32c.exe', 'gs.exe']
+    : [isWindows ? `${name}.exe` : name, name];
+  const command = isWindows ? 'where' : 'which';
+  for (const commandName of commandNames) {
+    try {
+      const out = execFileSync(command, [commandName], { encoding: 'utf8', timeout: 3000 }).trim();
+      const candidate = out.split(/\r?\n/).find((line) => line.trim());
+      if (candidate && fs.existsSync(candidate.trim())) return candidate.trim();
+    } catch {
+      // Try the next platform-specific executable name.
+    }
   }
 
   // 3. Check npm static packages
