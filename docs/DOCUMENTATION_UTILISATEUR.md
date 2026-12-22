@@ -59,8 +59,3 @@ Au premier lancement, ouvrez **Paramètres → Stockage & Moteurs locaux** pour 
 
 ## 6. Désinstallation
 Utilisez **Paramètres Windows → Applications → EduSwatt Studio → Désinstaller**. Les fichiers de l’application sont supprimés proprement tout en conservant vos documents exportés et données personnelles.
-
-
-### Dépendance Ghostscript sous Windows
-
-La conversion des pages PDF en images nécessite Ghostscript. Sur Windows, EduSwatt Studio détecte les exécutables `gswin64c.exe` et `gswin32c.exe` dans le `PATH`. Si Ghostscript n'est pas installé, les autres fonctions PDF restent disponibles, mais l'export PDF vers images signale clairement la dépendance manquante. Pour activer cette fonction, installez Ghostscript depuis son site officiel puis redémarrez EduSwatt Studio.
