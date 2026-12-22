@@ -1,0 +1,27 @@
+# EduSwatt Studio — correctifs Build 10
+
+## Correctifs appliqués
+
+- Conversion en imports TypeScript explicitement `type` des symboles qui ne doivent pas exister à l'exécution Node : types Express, AppPaths, AppSettings, BatchOperation, AudioInfo et TtsSegmentInput.
+- Ajout de `GET /api/health` pour vérifier que le backend Express est réellement prêt.
+- Démarrage backend plus robuste : hôte local explicite, vérification des fichiers `server.ts` et `dist/index.html`, écoute avec gestion de l'événement `error`, journalisation des erreurs fatales et arrêt contrôlé.
+- Réécriture du démarrage Electron : attente de la route de santé (30 secondes maximum), capture des flux stdout/stderr du backend, surveillance de son arrêt et journal de démarrage dans le dossier utilisateur.
+- Suppression du chargement immédiat de l'interface avant disponibilité du backend.
+- Affichage d'une page d'erreur de démarrage explicite en cas d'échec, plutôt qu'une fenêtre vide.
+- Ajout d'une Error Boundary React pour présenter les erreurs de rendu de l'interface.
+- Ajout d'un test de santé du backend dans GitHub Actions avant la génération de l'installateur.
+- Ajout des commandes `npm run start:backend` et `npm run desktop` et mise à jour du README en français.
+
+## Contrôles exécutés dans cet environnement
+
+- `node --check electron/main.cjs` : réussi.
+- `node --check electron/preload.cjs` : réussi.
+- `node --experimental-strip-types --check server.ts` : réussi.
+- Vérification syntaxique de tous les fichiers `server/**/*.ts` : réussie.
+- Chargement syntaxique YAML du workflow GitHub Actions : réussi.
+
+## Contrôles non exécutés
+
+L'installation npm a dépassé le délai disponible dans l'environnement d'audit. Les dépendances n'ont donc pas été installées et il n'a pas été possible d'exécuter `npm run lint`, `npm test`, `npm run build` ni de produire un installateur Windows réel ici. Le workflow GitHub Actions a été renforcé pour exécuter ces contrôles sur un runner Windows.
+
+Le build doit être considéré comme corrigé au niveau du code source et des contrôles statiques, mais pas encore certifié par un lancement réel de l'installateur Windows. Le résultat final devra être confirmé par une exécution réussie du workflow GitHub Actions et un test sur un PC Windows.

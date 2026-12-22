@@ -27,7 +27,7 @@ jobs:
           node-version: '22'
 
       - name: Installer les dépendances du projet
-        run: npm install --legacy-peer-deps
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Vérifier TypeScript et compiler l'interface Vite
         run: |
@@ -37,8 +37,34 @@ jobs:
       - name: Pré-installer les modèles locaux hors connexion (Whisper Tiny + MMS-TTS Français)
         run: node scripts/prepare-models.mjs
 
+      - name: Exécuter les tests automatisés
+        run: npm test -- --reporter=verbose
+
       - name: Installer Electron et Electron Builder
-        run: npm install --no-save --legacy-peer-deps electron@^35.0.0 electron-builder@^25.1.8
+        run: npm install --no-save --legacy-peer-deps --no-audit --no-fund electron@^35.0.0 electron-builder@^25.1.8
+
+      - name: Tester le démarrage du backend et la route de santé
+        shell: pwsh
+        run: |
+          $env:NODE_ENV = 'production'
+          $env:PORT = '3481'
+          $env:HOST = '127.0.0.1'
+          $env:EDUSWATT_DATA_DIR = Join-Path $env:RUNNER_TEMP 'eduswatt-smoke-data'
+          $proc = Start-Process -FilePath 'node' -ArgumentList @('--experimental-strip-types', 'server.ts') -PassThru -NoNewWindow -RedirectStandardOutput (Join-Path $env:RUNNER_TEMP 'backend-out.log') -RedirectStandardError (Join-Path $env:RUNNER_TEMP 'backend-err.log')
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 60; $i++) {
+              if ($proc.HasExited) { throw "Backend arrêté prématurément (code $($proc.ExitCode))." }
+              try {
+                $health = Invoke-RestMethod -Uri 'http://127.0.0.1:3481/api/health' -TimeoutSec 2
+                if ($health.ok -eq $true) { $ready = $true; break }
+              } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if (-not $ready) { throw 'Le backend ne répond pas à /api/health.' }
+            Write-Host 'Backend prêt : /api/health OK'
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }
 
       - name: Générer l'installateur Windows 64 bits (.exe)
         run: npx electron-builder --win --x64 --publish never

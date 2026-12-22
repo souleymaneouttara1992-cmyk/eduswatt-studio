@@ -1,18 +1,18 @@
 import crypto from 'crypto';
-import express, { Express, Request, Response } from 'express';
+import express, { type Express, type Request, type Response } from 'express';
 import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import {
-  AppPaths,
+  type AppPaths,
   assertSafeChildPath,
   clearDirectoryContents,
   resolveAppPaths,
   sanitizeFilename,
 } from './config/paths.ts';
-import { AppSettings, StudioDatabase } from './db/database.ts';
+import { type AppSettings, StudioDatabase } from './db/database.ts';
 import { probeAudio, processAudio, mergeAudioFiles } from './services/audioEngine.ts';
-import { BatchOperation, BatchQueueManager } from './services/batchQueue.ts';
+import { type BatchOperation, BatchQueueManager } from './services/batchQueue.ts';
 import {
   convertTextDocument,
   imagesToPdf,
@@ -27,7 +27,7 @@ import {
   installLocalWhisperModel,
   transcribeMediaLocally,
 } from './services/transcriptionEngine.ts';
-import { synthesizeMultiVoiceAudio, TTS_VOICES, TtsSegmentInput } from './services/ttsEngine.ts';
+import { synthesizeMultiVoiceAudio, TTS_VOICES, type TtsSegmentInput } from './services/ttsEngine.ts';
 import { mergeVideos, probeVideo, processVideo } from './services/videoEngine.ts';
 
 export interface ActiveTask {
@@ -126,6 +126,11 @@ export function createStudioServer(customDataDir?: string): StudioServerContext 
   app.use(express.json({ limit: '25mb' }));
 
   // Health & Diagnostic
+  // Lightweight readiness endpoint used by Electron and CI smoke tests.
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, service: 'eduswatt-studio', timestamp: new Date().toISOString() });
+  });
+
   app.get('/api/system/status', (_req: Request, res: Response) => {
     try {
       res.json(getSystemDiagnostic(paths));

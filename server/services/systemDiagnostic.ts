@@ -4,7 +4,7 @@ import os from 'os';
 import path from 'path';
 import { createRequire } from 'module';
 import sharp from 'sharp';
-import { AppPaths, getDirectorySizeBytes } from '../config/paths.ts';
+import { type AppPaths, getDirectorySizeBytes } from '../config/paths.ts';
 
 const require = createRequire(import.meta.url);
 

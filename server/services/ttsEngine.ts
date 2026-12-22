@@ -2,7 +2,7 @@ import { execFile } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
-import { probeAudio, AudioInfo } from './audioEngine.ts';
+import { probeAudio, type AudioInfo } from './audioEngine.ts';
 import { resolveBinary } from './systemDiagnostic.ts';
 import { unloadWhisperModel } from './transcriptionEngine.ts';
 

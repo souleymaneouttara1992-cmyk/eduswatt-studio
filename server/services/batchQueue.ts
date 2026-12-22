@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { AppPaths, sanitizeFilename } from '../config/paths.ts';
+import { type AppPaths, sanitizeFilename } from '../config/paths.ts';
 import { StudioDatabase } from '../db/database.ts';
 import { processAudio } from './audioEngine.ts';
 import { convertTextDocument, pdfToDocument } from './converterEngine.ts';
