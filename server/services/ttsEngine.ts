@@ -191,17 +191,54 @@ async function synthesizeSingleSegmentToWav(
         speedFactor = speedFactor * 0.9;
       }
     } else {
-      // FFmpeg libflite voice synthesis via safe textfile (avoids filter escaping bugs)
-      const fliteVoice = voice.id.replace('en-', '');
+      // Windows ffmpeg-static builds commonly omit libflite. Use the built-in
+      // Windows SAPI voice engine there; retain FFmpeg/Flite on other platforms.
       fs.writeFileSync(textFilePath, cleanText, 'utf8');
-      await execFileAsync(ffmpeg, [
-        '-y',
-        '-f', 'lavfi',
-        '-i', `flite=textfile='${escapeFfmpegFilterPath(textFilePath)}':voice=${fliteVoice}`,
-        '-ar', '44100',
-        '-ac', '1',
-        rawWavPath,
-      ]);
+      if (process.platform === 'win32') {
+        const powershell = path.join(
+          process.env.SystemRoot || 'C:/Windows',
+          'System32',
+          'WindowsPowerShell',
+          'v1.0',
+          'powershell.exe'
+        );
+        const scriptPath = path.join(tempDir, `tts_sapi_${Date.now()}_${Math.random().toString(36).slice(2)}.ps1`);
+        const sapiVoice = voice.id === 'en-awb' ? 'en-GB' : 'en-US';
+        const sapiGender = voice.id === 'en-rms' || voice.id === 'en-awb' ? 'Male' : 'Female';
+        const script = [
+          'param([string]$TextPath, [string]$OutputPath, [string]$Culture, [string]$Gender)',
+          '$ErrorActionPreference = "Stop"',
+          'Add-Type -AssemblyName System.Speech',
+          '$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer',
+          'try {',
+          '  $synth.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::$Gender, [System.Speech.Synthesis.VoiceAge]::Adult, 0, [System.Globalization.CultureInfo]::GetCultureInfo($Culture))',
+          '} catch { }',
+          '$synth.SetOutputToWaveFile($OutputPath)',
+          '$synth.Speak([System.IO.File]::ReadAllText($TextPath, [System.Text.Encoding]::UTF8))',
+          '$synth.SetOutputToNull()',
+          '$synth.Dispose()',
+        ].join('\r\n');
+        try {
+          fs.writeFileSync(scriptPath, script, 'utf8');
+          await execFileAsync(powershell, [
+            '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
+            '-File', scriptPath, textFilePath, rawWavPath, sapiVoice, sapiGender,
+          ], { windowsHide: true, timeout: 120000 });
+        } finally {
+          if (fs.existsSync(scriptPath)) fs.unlinkSync(scriptPath);
+        }
+      } else {
+        // FFmpeg libflite fallback for platforms where that filter is available.
+        const fliteVoice = voice.id.replace('en-', '');
+        await execFileAsync(ffmpeg, [
+          '-y',
+          '-f', 'lavfi',
+          '-i', `flite=textfile='${escapeFfmpegFilterPath(textFilePath)}':voice=${fliteVoice}`,
+          '-ar', '44100',
+          '-ac', '1',
+          rawWavPath,
+        ]);
+      }
     }
 
     // Apply pitch shift (asetrate + aresample) + tempo + loudness normalization -> standardized 44.1 kHz stereo WAV

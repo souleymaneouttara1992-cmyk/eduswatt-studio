@@ -205,10 +205,10 @@ export function getSystemDiagnostic(paths: AppPaths): SystemDiagnostic {
       id: 'tts',
       name: 'Synthèse vocale & AIFF',
       ready: Boolean(ffmpegBin) || isWhisperModelInstalled(paths.ttsCacheDir, 'Xenova/mms-tts-fra'),
-      version: 'MMS-TTS + Flite',
+      version: process.platform === 'win32' ? 'MMS-TTS + Windows SAPI' : 'MMS-TTS + Flite',
       details: isWhisperModelInstalled(paths.ttsCacheDir, 'Xenova/mms-tts-fra')
-        ? 'Voix françaises (MMS-TTS) & anglaises (Flite) prêtes'
-        : 'Voix FFmpeg Flite prêtes (modèle FR téléchargeable)',
+        ? 'Voix françaises (MMS-TTS) & anglaises (Windows SAPI/Flite) prêtes'
+        : 'Voix anglaises Windows SAPI/Flite prêtes (modèle FR téléchargeable)',
     },
     {
       id: 'ghostscript',
