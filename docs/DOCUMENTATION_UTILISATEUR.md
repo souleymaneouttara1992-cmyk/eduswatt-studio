@@ -44,12 +44,6 @@ Au premier lancement, ouvrez **Paramètres → Stockage & Moteurs locaux** pour 
 - Trois niveaux de modèles locaux Whisper : **Compact** (~42 Mo, 4 Go RAM), **Intermédiaire** (~78 Mo, 6 Go RAM), **Performant** (~250 Mo, 8 Go RAM).
 - Lecture synchronisée avec les segments horodatés, édition manuelle du texte et export **TXT**, **DOCX**, **SRT** et **VTT**.
 
-### Convertisseur
-- **PDF → Images** (PNG/JPG, 100 à 300 DPI).
-- **Images → PDF** (assemblage multi-pages).
-- **PDF → TXT / DOCX** : distingue automatiquement les PDF avec texte sélectionnable des PDF numérisés. Les PDF numérisés passent automatiquement par le pipeline OCR local.
-- **Documents texte** : conversion entre DOCX, TXT, MD et HTML.
-
 ### Traitement par lots
 - Importation multiple, sélection/désélection, file contrôlée (2 tâches simultanées par défaut pour préserver les ordinateurs de 8 Go de RAM), pause, reprise, annulation et relance des tâches échouées.
 

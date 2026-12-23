@@ -44,7 +44,7 @@ export function AboutDocsView({ defaultTab = 'about' }: AboutDocsViewProps) {
               1. Présentation & Fonctionnement hors connexion
             </h3>
             <p className="text-xs leading-relaxed">
-              EduSwatt Studio réunit dans un seul environnement de bureau les outils essentiels de traitement d’images, de vidéo, d’audio, de transcription vocale et de conversion documentaire. Tous les moteurs (FFmpeg, Sharp/libvips, Tesseract OCR, Whisper ONNX, Ghostscript et SQLite) s’exécutent localement sur votre ordinateur sans aucun envoi de données vers Internet.
+              EduSwatt Studio réunit dans un seul environnement de bureau les outils essentiels de traitement d’images, de vidéo, d’audio, et de transcription vocale. Tous les moteurs (FFmpeg, Sharp/libvips, Tesseract OCR, Whisper ONNX et SQLite) s’exécutent localement sur votre ordinateur sans aucun envoi de données vers Internet.
             </p>
 
             <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
@@ -73,12 +73,6 @@ export function AboutDocsView({ defaultTab = 'about' }: AboutDocsViewProps) {
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
                 <span>
                   <strong>Transcription</strong> : reconnaissance vocale locale Whisper avec horodatage, édition manuelle et export TXT/DOCX/SRT/VTT.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600" />
-                <span>
-                  <strong>Convertisseur</strong> : PDF vers images, images vers PDF, détection automatique PDF natif vs scanné + OCR, DOCX/TXT/MD/HTML.
                 </span>
               </li>
             </ul>

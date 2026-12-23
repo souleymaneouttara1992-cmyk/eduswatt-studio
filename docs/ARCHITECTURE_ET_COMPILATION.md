@@ -10,7 +10,7 @@
 │   ├── app.ts             # Routeur Express API (/api/*) + sécurité des chemins
 │   ├── config/paths.ts    # Résolution et validation stricte des chemins
 │   ├── db/database.ts     # Base SQLite locale (historique & paramètres)
-│   └── services/          # Moteurs autonomes (Image, Vidéo, Audio, Whisper, Convertisseur, Lot)
+│   └── services/          # Moteurs autonomes (Image, Vidéo, Audio, Whisper, Traitement par lots)
 ├── src/                   # Interface React + TypeScript + Tailwind CSS (100% hors ligne via Fontsource)
 ├── models/whisper/        # Modèles locaux ONNX (Whisper Tiny pré-installé)
 ├── tests/                 # Suite automatisée Vitest (unitaires, intégration, erreurs, accents)

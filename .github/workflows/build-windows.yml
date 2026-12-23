@@ -26,6 +26,24 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Installer Ghostscript (rendu PDF)
+        shell: pwsh
+        run: |
+          choco install ghostscript -y --no-progress
+          $gs = Get-Command gswin64c.exe -ErrorAction SilentlyContinue
+          if (-not $gs) {
+            $candidate = Get-ChildItem 'C:\Program Files\gs' -Filter 'gswin64c.exe' -Recurse -ErrorAction SilentlyContinue |
+              Select-Object -First 1
+            if ($candidate) { $gsPath = $candidate.FullName } else { throw 'Ghostscript installé, mais gswin64c.exe est introuvable.' }
+          } else {
+            $gsPath = $gs.Source
+          }
+          $gsDir = Split-Path $gsPath
+          $env:PATH = "$gsDir;$env:PATH"
+          Add-Content -Path $env:GITHUB_PATH -Value $gsDir
+          & $gsPath --version
+          if ($LASTEXITCODE -ne 0) { throw 'Ghostscript ne démarre pas correctement.' }
+
       - name: Installer les dépendances du projet
         run: npm install --legacy-peer-deps --no-audit --no-fund
 

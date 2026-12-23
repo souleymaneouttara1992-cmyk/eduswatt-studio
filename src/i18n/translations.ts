@@ -32,7 +32,6 @@ export interface Translations {
       videoDesc: string;
       audioDesc: string;
       transcriptionDesc: string;
-      converterDesc: string;
       batchDesc: string;
     };
   };
@@ -76,7 +75,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       video: 'Video Studio',
       audio: 'Audio Studio',
       transcription: 'Transcription',
-      converter: 'Convertisseur',
       batch: 'Traitement par lots',
       history: 'Historique',
       settings: 'Paramètres',
@@ -106,7 +104,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         videoDesc: 'Convertir, compresser, découper, fusionner et extraire l’audio',
         audioDesc: 'Convertir, normaliser, réduire le bruit et fusionner vos pistes',
         transcriptionDesc: 'Convertir localement la parole audio et vidéo en texte',
-        converterDesc: 'Convertir PDF, images et documents avec OCR local',
         batchDesc: 'Traiter plusieurs fichiers simultanément en file contrôlée',
       },
     },
@@ -148,7 +145,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       video: 'Video Studio',
       audio: 'Audio Studio',
       transcription: 'Transcription',
-      converter: 'Converter',
       batch: 'Batch Processing',
       history: 'History',
       settings: 'Settings',
@@ -178,7 +174,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         videoDesc: 'Convert, compress, trim, merge, and extract audio tracks',
         audioDesc: 'Convert, normalize, reduce noise, and merge audio tracks',
         transcriptionDesc: 'Transcribe speech from audio and video locally',
-        converterDesc: 'Convert PDFs, images, and documents with local OCR',
         batchDesc: 'Process multiple files in a resource-controlled queue',
       },
     },
@@ -220,7 +215,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       video: 'استوديو الفيديو',
       audio: 'استوديو الصوت',
       transcription: 'التفريغ الصوتي',
-      converter: 'المحول الشامل',
       batch: 'المعالجة الدفعية',
       history: 'السجل',
       settings: 'الإعدادات',
@@ -250,7 +244,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         videoDesc: 'تحويل الفيديو وضغطه وقصه ودمجه واستخراج الصوت',
         audioDesc: 'تحويل الصوت وموازنة المستوى وتقليل الضوضاء والدمج',
         transcriptionDesc: 'تحويل الكلام في الصوت والفيديو إلى نص محلياً',
-        converterDesc: 'تحويل ملفات PDF والصور والمستندات مع OCR محلي',
         batchDesc: 'معالجة عدة ملفات في طابور منظم يراعي الموارد',
       },
     },

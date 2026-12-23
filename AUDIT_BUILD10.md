@@ -25,3 +25,13 @@
 L'installation npm a dépassé le délai disponible dans l'environnement d'audit. Les dépendances n'ont donc pas été installées et il n'a pas été possible d'exécuter `npm run lint`, `npm test`, `npm run build` ni de produire un installateur Windows réel ici. Le workflow GitHub Actions a été renforcé pour exécuter ces contrôles sur un runner Windows.
 
 Le build doit être considéré comme corrigé au niveau du code source et des contrôles statiques, mais pas encore certifié par un lancement réel de l'installateur Windows. Le résultat final devra être confirmé par une exécution réussie du workflow GitHub Actions et un test sur un PC Windows.
+
+
+## Correctif Build 11 — Ghostscript sous Windows
+
+- Installation de Ghostscript dans le runner Windows GitHub Actions avant les tests.
+- Vérification explicite de `gswin64c.exe` et ajout de son dossier au `PATH` du job.
+- Adaptation de `resolveBinary('gs')` : sous Windows, recherche de `gswin64c.exe`, puis `gswin32c.exe`, avant le nom générique.
+- Ce correctif rend le test PDF-vers-images compatible avec le nom réel du binaire Ghostscript sous Windows.
+
+À noter : le workflow installe Ghostscript sur le runner de CI. Cela ne l'intègre pas automatiquement dans l'installateur final ; pour la conversion PDF en images sur les PC utilisateurs, Ghostscript doit être installé séparément ou être ajouté explicitement aux ressources distribuées.

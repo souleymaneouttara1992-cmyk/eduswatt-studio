@@ -80,7 +80,6 @@ export function HistoryView({ t, items, onRefresh }: HistoryViewProps) {
             { id: 'video', label: 'Vidéos' },
             { id: 'audio', label: 'Audio' },
             { id: 'transcription', label: 'Transcription' },
-            { id: 'converter', label: 'Convertisseur' },
           ].map((tab) => (
             <button
               key={tab.id}

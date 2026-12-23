@@ -13,7 +13,6 @@ import {
 import { AboutDocsView } from './components/AboutDocsView';
 import { AudioStudio } from './components/AudioStudio';
 import { BatchStudio } from './components/BatchStudio';
-import { ConverterStudio } from './components/ConverterStudio';
 import { DashboardHome } from './components/DashboardHome';
 import { HistoryView } from './components/HistoryView';
 import { ImageStudio } from './components/ImageStudio';
@@ -194,14 +193,6 @@ export default function App() {
                 t={t}
                 defaultModel={settings.whisperModel}
                 diagnostic={diagnostic}
-                onOperationCompleted={() => void refreshAll()}
-              />
-            )}
-
-            {section === 'converter' && (
-              <ConverterStudio
-                t={t}
-                defaultOcrLanguages={settings.ocrLanguages}
                 onOperationCompleted={() => void refreshAll()}
               />
             )}

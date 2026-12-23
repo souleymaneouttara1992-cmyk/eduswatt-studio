@@ -4,7 +4,6 @@ export type NavSection =
   | 'video'
   | 'audio'
   | 'transcription'
-  | 'converter'
   | 'batch'
   | 'history'
   | 'settings'

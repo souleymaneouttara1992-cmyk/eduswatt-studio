@@ -55,12 +55,20 @@ export function resolveBinary(name: 'ffmpeg' | 'ffprobe' | 'gs'): string | null 
   }
 
   // 2. Check system binary in PATH
-  try {
-    const cmd = process.platform === 'win32' ? 'where' : 'which';
-    const out = execFileSync(cmd, [name], { encoding: 'utf8', timeout: 3000 }).trim();
-    if (out) return out.split(/\r?\n/)[0];
-  } catch {
-    // Fallback below
+  // Sous Windows, Ghostscript expose généralement gswin64c.exe (et non gs.exe).
+  const commandNames =
+    process.platform === 'win32' && name === 'gs'
+      ? ['gswin64c.exe', 'gswin32c.exe', 'gs.exe']
+      : [process.platform === 'win32' && name !== 'gs' ? `${name}.exe` : name];
+
+  for (const commandName of commandNames) {
+    try {
+      const cmd = process.platform === 'win32' ? 'where' : 'which';
+      const out = execFileSync(cmd, [commandName], { encoding: 'utf8', timeout: 3000 }).trim();
+      if (out) return out.split(/\r?\n/)[0];
+    } catch {
+      // Essayer le nom suivant.
+    }
   }
 
   // 3. Check npm static packages

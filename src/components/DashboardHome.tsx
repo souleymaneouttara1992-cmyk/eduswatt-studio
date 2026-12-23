@@ -17,7 +17,6 @@ import {
   Mic,
   Music,
   Play,
-  RefreshCw,
   ShieldCheck,
   Square,
   Upload,
@@ -73,12 +72,6 @@ const MODULE_CARDS: Array<{
     gradient: 'from-[#F59E0B] to-[#C2410C]',
     icon: Mic,
     descKey: 'transcriptionDesc',
-  },
-  {
-    id: 'converter',
-    gradient: 'from-[#06B6D4] to-[#0369A1]',
-    icon: RefreshCw,
-    descKey: 'converterDesc',
   },
   {
     id: 'batch',

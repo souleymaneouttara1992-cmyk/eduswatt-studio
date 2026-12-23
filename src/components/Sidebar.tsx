@@ -8,7 +8,6 @@ import {
   Layers,
   Mic,
   Music,
-  RefreshCw,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { NavSection } from '../types/studio';
@@ -26,7 +25,6 @@ const MAIN_ITEMS: Array<{ id: NavSection; icon: typeof Home }> = [
   { id: 'video', icon: Clapperboard },
   { id: 'audio', icon: Music },
   { id: 'transcription', icon: Mic },
-  { id: 'converter', icon: RefreshCw },
   { id: 'batch', icon: Layers },
 ];
 
