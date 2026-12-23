@@ -18,10 +18,16 @@ import {
 import { inspectImage, processImage, runLocalOcr } from '../server/services/imageEngine.ts';
 import { getSystemDiagnostic, resolveBinary } from '../server/services/systemDiagnostic.ts';
 import { exportTranscriptFile, transcribeMediaLocally } from '../server/services/transcriptionEngine.ts';
-import { synthesizeMultiVoiceAudio } from '../server/services/ttsEngine.ts';
+import { escapeFfmpegFilterPath, synthesizeMultiVoiceAudio } from '../server/services/ttsEngine.ts';
 import { probeVideo, processVideo } from '../server/services/videoEngine.ts';
 
 describe('EduSwatt Studio — Suite de tests industriels', () => {
+  it('Échappe correctement les chemins Windows pour le filtre FFmpeg', () => {
+    expect(escapeFfmpegFilterPath('C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tts file.txt'))
+      .toBe('C\\:/Users/RUNNER~1/AppData/Local/Temp/tts file.txt');
+    expect(escapeFfmpegFilterPath('/tmp/tts file.txt')).toBe('/tmp/tts file.txt');
+  });
+
   let tmpRoot: string;
   let samplePngAccented: string;
   let sampleOcrPng: string;

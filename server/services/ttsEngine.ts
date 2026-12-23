@@ -8,6 +8,19 @@ import { unloadWhisperModel } from './transcriptionEngine.ts';
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Escape an absolute path for FFmpeg's filtergraph parser.
+ * Windows drive separators and backslashes must not be interpreted as
+ * filter option delimiters or escape sequences. Forward slashes are valid
+ * in Windows paths and make the resulting filter expression portable.
+ */
+export function escapeFfmpegFilterPath(filePath: string): string {
+  return filePath
+    .replace(/\\/g, '/')
+    .replace(/:/g, '\\:')
+    .replace(/'/g, "\\'");
+}
+
 export type TtsVoiceId =
   | 'fr-naturelle'
   | 'fr-grave'
@@ -184,7 +197,7 @@ async function synthesizeSingleSegmentToWav(
       await execFileAsync(ffmpeg, [
         '-y',
         '-f', 'lavfi',
-        '-i', `flite=textfile=${textFilePath}:voice=${fliteVoice}`,
+        '-i', `flite=textfile='${escapeFfmpegFilterPath(textFilePath)}':voice=${fliteVoice}`,
         '-ar', '44100',
         '-ac', '1',
         rawWavPath,

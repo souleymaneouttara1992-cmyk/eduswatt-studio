@@ -35,3 +35,8 @@ Le build doit être considéré comme corrigé au niveau du code source et des c
 - Ce correctif rend le test PDF-vers-images compatible avec le nom réel du binaire Ghostscript sous Windows.
 
 À noter : le workflow installe Ghostscript sur le runner de CI. Cela ne l'intègre pas automatiquement dans l'installateur final ; pour la conversion PDF en images sur les PC utilisateurs, Ghostscript doit être installé séparément ou être ajouté explicitement aux ressources distribuées.
+
+
+## Correctif Build 13 — synthèse vocale Windows
+
+Le filtre FFmpeg `flite=textfile=...` recevait un chemin Windows brut. Les antislashs et le séparateur de lecteur `:` étaient interprétés par le parseur de filtre FFmpeg, provoquant `No option name near ...`. Le chemin est désormais normalisé en `/`, le `:` du lecteur est échappé et le chemin est encadré de guillemets simples dans le filtre. Un test unitaire vérifie les chemins Windows et POSIX.
